@@ -42,8 +42,12 @@ phases:
       - docker push $ECR_URI:$IMAGE_TAG
       - docker push $ECR_URI:latest
 
-      - echo "Updating kubeconfig..."
-      - aws eks update-kubeconfig --region $AWS_REGION --name $EKS_CLUSTER
+      - echo "Updating kubeconfig with explicit role..."
+      - aws eks update-kubeconfig --region $AWS_REGION --name $EKS_CLUSTER --role-arn arn:aws:iam::$AWS_ACCOUNT_ID:role/CodeBuildEKSRole
+
+      - echo "Validating cluster access..."
+      - kubectl get nodes
+      - kubectl get namespaces
 
       - echo "Deploying to EKS..."
       - sed -i "s|<AWS_ACCOUNT_ID>|$AWS_ACCOUNT_ID|g" k8s/deployment.yaml
@@ -60,4 +64,3 @@ phases:
 artifacts:
   files:
     - '**/*'
-
